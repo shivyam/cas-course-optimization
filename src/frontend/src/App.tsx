@@ -7,7 +7,9 @@ import HomePage from './pages/HomePage.tsx'
 import InstructorPage from './pages/InstructorPage.tsx'
 import OutlinePreviewPage from './pages/OutlinePreviewPage.tsx'
 import OutlineReviewPage from './pages/OutlineReviewPage.tsx'
+import PolicyChecksSubpage from './pages/PolicyChecksSubpage.tsx'
 import PolicyPage from './pages/PolicyPage.tsx'
+import PolicyReferencesPage from './pages/PolicyReferencesPage.tsx'
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
         <Route path="/admin/outline-preview" element={<OutlinePreviewPage />} />
         <Route path="/admin/calendar" element={<CalendarPage />} />
         <Route path="/admin/policy" element={<PolicyPage />} />
+        <Route path="/admin/policy/checks" element={<PolicyChecksSubpage />} />
+        <Route path="/admin/policy/references" element={<PolicyReferencesPage />} />
         <Route path="/instructor" element={<InstructorPage />} />
       </Route>
     </Routes>

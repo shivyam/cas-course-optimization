@@ -1,8 +1,16 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import OutlinePdfViewer from '../components/OutlinePdfViewer.tsx'
 import type { PdfHighlight } from '../components/OutlinePdfViewer.tsx'
 import PageHeader from '../components/layout/PageHeader.tsx'
-import OutlineWorkflowStepper from '../components/outline/OutlineWorkflowStepper.tsx'
+import PolicySubNav from '../components/policy/PolicySubNav.tsx'
+import {
+  fetchSampleOutlines,
+  runOutlinePolicyCheck,
+  type PolicyCheckItem,
+  type PolicyCheckResult,
+  type SampleOutlineSummary,
+} from '../types/policy.ts'
 
 const demoCourse = {
   code: 'COMPSCI 2C03',
@@ -15,24 +23,17 @@ const demoCourse = {
 /** Visible rows before the check list scrolls. */
 const visibleChecks = 3
 
-type PolicyGap = {
+type FallbackGap = {
   id: string
   page: number
   label: string
   detail: string
-  marker: string
+  marker?: string
   highlights: PdfHighlight[]
+  category: 'policy' | 'ceab'
 }
 
-type CeabGap = {
-  id: string
-  label: string
-  detail: string
-  page?: number
-  highlights?: PdfHighlight[]
-}
-
-const policyGaps: PolicyGap[] = [
+const fallbackGaps: FallbackGap[] = [
   {
     id: 'ta-c01',
     page: 1,
@@ -43,6 +44,7 @@ const policyGaps: PolicyGap[] = [
       { x0: 136.82, y0: 588.9, x1: 141.16, y1: 598.86 },
       { x0: 144.07, y0: 588.9, x1: 162.86, y1: 598.86 },
     ],
+    category: 'policy',
   },
   {
     id: 'tutorial-t05',
@@ -51,6 +53,7 @@ const policyGaps: PolicyGap[] = [
     detail: 'Room is marked “?” (Monday 11:30AM–12:20PM).',
     marker: '?',
     highlights: [{ x0: 281.93, y0: 124.38, x1: 286.26, y1: 134.34 }],
+    category: 'policy',
   },
   {
     id: 'tutorial-t06',
@@ -59,6 +62,7 @@ const policyGaps: PolicyGap[] = [
     detail: 'Room is marked “?” (Tuesday 9:30AM–10:20PM).',
     marker: '?',
     highlights: [{ x0: 277.71, y0: 140.32, x1: 282.04, y1: 150.28 }],
+    category: 'policy',
   },
   {
     id: 'office-hours',
@@ -70,6 +74,7 @@ const policyGaps: PolicyGap[] = [
       { x0: 136.82, y0: 168.22, x1: 141.16, y1: 178.18 },
       { x0: 144.07, y0: 168.22, x1: 162.86, y1: 178.18 },
     ],
+    category: 'policy',
   },
   {
     id: 'ta-extra',
@@ -78,82 +83,25 @@ const policyGaps: PolicyGap[] = [
     detail: 'An additional TA entry is left as “TBD”.',
     marker: 'TBD',
     highlights: [{ x0: 136.53, y0: 243.93, x1: 155.32, y1: 253.89 }],
+    category: 'policy',
   },
-]
-
-const ceabGaps: CeabGap[] = [
   {
     id: 'missing-ga',
+    page: 2,
     label: 'Graduate Attributes section missing',
     detail:
       'This outline has no CEAB graduate-attribute mapping to compare against the Master Course Sheet.',
-    page: 2,
-  },
-  {
-    id: 'kb-unmapped',
-    label: 'Knowledge Base (KB) unmapped',
-    detail:
-      'Master Course Sheet expects KB indicators; none are declared in the outline learning objectives.',
-    page: 2,
-  },
-  {
-    id: 'pa-unmapped',
-    label: 'Problem Analysis (PA) unmapped',
-    detail:
-      'No PA graduate-attribute indicators are linked to assessments or learning outcomes.',
-    page: 2,
-  },
-  {
-    id: 'use-unmapped',
-    label: 'Use of Engineering Tools (UT) unmapped',
-    detail:
-      'Course uses C++ / Java libraries, but UT indicators are not recorded for CEAB reporting.',
-    page: 2,
+    highlights: [],
+    category: 'ceab',
   },
 ]
 
-type SelectedCheck = {
-  id: string
-  source: 'policy' | 'ceab'
-  label: string
-  page: number
-  marker?: string
-  highlights: PdfHighlight[]
-}
-
-function buildSelection(id: string, source: 'policy' | 'ceab'): SelectedCheck | null {
-  if (source === 'policy') {
-    const gap = policyGaps.find((item) => item.id === id)
-    if (!gap) return null
-    return {
-      id: gap.id,
-      source,
-      label: gap.label,
-      page: gap.page,
-      marker: gap.marker,
-      highlights: gap.highlights,
-    }
-  }
-
-  const gap = ceabGaps.find((item) => item.id === id)
-  if (!gap) return null
-  return {
-    id: gap.id,
-    source,
-    label: gap.label,
-    page: gap.page ?? 1,
-    highlights: gap.highlights ?? [],
-  }
-}
-
-/** Mark a flagged check as a false positive (dismissed for this review). */
 function markFalsePositive(overrides: ReadonlySet<string>, checkId: string): Set<string> {
   const next = new Set(overrides)
   next.add(checkId)
   return next
 }
 
-/** Clear a false-positive override and restore the check as an active gap. */
 function clearFalsePositive(
   overrides: ReadonlySet<string>,
   checkId: string,
@@ -164,117 +112,238 @@ function clearFalsePositive(
 }
 
 function PolicyPage() {
-  const [selected, setSelected] = useState<SelectedCheck>(() =>
-    buildSelection(policyGaps[0].id, 'policy')!,
-  )
+  const [samples, setSamples] = useState<SampleOutlineSummary[]>([])
+  const [selectedSampleId, setSelectedSampleId] = useState<string>('')
+  const [liveResult, setLiveResult] = useState<PolicyCheckResult | null>(null)
+  const [selectedId, setSelectedId] = useState<string>(fallbackGaps[0].id)
   const [falsePositives, setFalsePositives] = useState<Set<string>>(() => new Set())
 
-  const activePolicyGaps = useMemo(
-    () => policyGaps.filter((gap) => !falsePositives.has(gap.id)),
-    [falsePositives],
+  useEffect(() => {
+    let active = true
+    fetchSampleOutlines()
+      .then((list) => {
+        if (!active || list.length === 0) return
+        setSamples(list)
+        const preferred = list.find((item) => item.pdf_url) ?? list[0]
+        setSelectedSampleId(preferred.id)
+      })
+      .catch(() => {
+        // Offline / unit-test fallback: keep built-in COMPSCI 2C03 demo checks.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!selectedSampleId) return
+    let active = true
+    runOutlinePolicyCheck({ sampleId: selectedSampleId })
+      .then((data) => {
+        if (!active) return
+        setLiveResult(data)
+        setFalsePositives(new Set())
+        const firstFlag = data.checks.find((c) => c.status !== 'pass') ?? data.checks[0]
+        if (firstFlag) setSelectedId(firstFlag.id)
+      })
+      .catch(() => {
+        // Keep fallback if backend is unavailable.
+      })
+    return () => {
+      active = false
+    }
+  }, [selectedSampleId])
+
+  const policyItems: PolicyCheckItem[] = useMemo(() => {
+    if (liveResult) {
+      return liveResult.checks.filter((c) => c.category !== 'ceab' && c.status !== 'pass')
+    }
+    return fallbackGaps
+      .filter((g) => g.category === 'policy')
+      .map((g) => ({
+        id: g.id,
+        category: 'placeholders',
+        title: g.label,
+        status: 'fail',
+        message: g.detail,
+        rule_reference: 'UCMP Appendix A',
+        source_page: g.page,
+        marker: g.marker,
+        highlights: g.highlights,
+      }))
+  }, [liveResult])
+
+  const ceabItems: PolicyCheckItem[] = useMemo(() => {
+    if (liveResult) {
+      return liveResult.checks.filter((c) => c.category === 'ceab')
+    }
+    return fallbackGaps
+      .filter((g) => g.category === 'ceab')
+      .map((g) => ({
+        id: g.id,
+        category: 'ceab',
+        title: g.label,
+        status: 'warning',
+        message: g.detail,
+        rule_reference: 'CEAB Graduate Attribute Mapping',
+        source_page: g.page,
+        highlights: g.highlights,
+      }))
+  }, [liveResult])
+
+  const allDisplayed = useMemo(
+    () => [...policyItems, ...ceabItems],
+    [policyItems, ceabItems],
   )
-  const activeCeabGaps = useMemo(
-    () => ceabGaps.filter((gap) => !falsePositives.has(gap.id)),
-    [falsePositives],
+  const selectedCheck = useMemo(
+    () => allDisplayed.find((item) => item.id === selectedId) ?? allDisplayed[0] ?? null,
+    [allDisplayed, selectedId],
   )
-  const gapCount = activePolicyGaps.length + activeCeabGaps.length
-  const selectedIsFalsePositive = falsePositives.has(selected.id)
 
-  function selectCheck(id: string, source: 'policy' | 'ceab') {
-    const next = buildSelection(id, source)
-    if (next) setSelected(next)
-  }
-
-  function overrideAsFalsePositive(checkId: string) {
-    setFalsePositives((current) => markFalsePositive(current, checkId))
-  }
-
-  function restoreCheck(checkId: string) {
-    setFalsePositives((current) => clearFalsePositive(current, checkId))
-  }
+  const activePolicyCount = policyItems.filter(
+    (item) => item.status !== 'pass' && !falsePositives.has(item.id),
+  ).length
+  const activeCeabCount = ceabItems.filter(
+    (item) => item.status !== 'pass' && !falsePositives.has(item.id),
+  ).length
+  const gapCount = activePolicyCount + activeCeabCount
+  const passedCount = liveResult?.summary.passed ?? 0
+  const selectedIsFalsePositive = selectedCheck
+    ? falsePositives.has(selectedCheck.id)
+    : false
+  const pdfUrl = liveResult ? liveResult.pdf_url : demoCourse.outlineUrl
+  const courseCode = liveResult?.course_code ?? demoCourse.code
 
   return (
     <section>
       <PageHeader
         eyebrow="Administration"
         title="Policy compliance & CEAB"
-        description="Review course policy checks and learning-outcome mappings against the Master Course Sheet."
+        description="Review course policy checks and learning-outcome mappings against the Master Course Sheet and McMaster's Undergraduate Course Management Policy."
       />
 
-      <div className="mb-6">
-        <OutlineWorkflowStepper currentStep={3} />
-      </div>
+      <PolicySubNav />
 
       <div className="mb-5 flex flex-col gap-3 rounded-lg border border-cas-border bg-cas-surface px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <label className="sr-only" htmlFor="policy-course">
             Course
           </label>
-          <select
-            id="policy-course"
-            className="h-10 rounded-md border border-cas-border bg-white px-3 text-base text-cas-ink"
-            defaultValue={demoCourse.code}
-          >
-            <option value={demoCourse.code}>
-              {demoCourse.code} — {demoCourse.instructor} ({demoCourse.term})
-            </option>
-          </select>
+          {samples.length > 0 ? (
+            <select
+              id="policy-course"
+              className="h-10 rounded-md border border-cas-border bg-white px-3 text-sm text-cas-ink"
+              value={selectedSampleId}
+              onChange={(event) => setSelectedSampleId(event.target.value)}
+            >
+              {samples.map((sample) => (
+                <option key={sample.id} value={sample.id}>
+                  {sample.course_code}
+                  {sample.instructor ? ` — ${sample.instructor}` : ''}
+                  {sample.term.length > 0 ? ` (${sample.term.join(', ')})` : ''}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <select
+              id="policy-course"
+              className="h-10 rounded-md border border-cas-border bg-white px-3 text-sm text-cas-ink"
+              defaultValue={demoCourse.code}
+            >
+              <option value={demoCourse.code}>
+                {demoCourse.code} — {demoCourse.instructor} ({demoCourse.term})
+              </option>
+            </select>
+          )}
           <p className="text-sm text-cas-muted">
-            Click a check to highlight it in the outline. Override false positives when a
-            flag is incorrect.
+            Click a check to highlight it in the outline, or inspect all passed &amp;
+            failed checks in the audit subpage.
           </p>
         </div>
-        <p className="text-sm font-semibold text-mcmaster-maroon">
-          {gapCount} active policy gaps
-          {falsePositives.size > 0 ? (
-            <span className="ml-2 font-normal text-cas-muted">
-              ({falsePositives.size} overridden)
-            </span>
-          ) : null}
-        </p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold text-mcmaster-maroon">
+            {gapCount} active policy gaps
+            {falsePositives.size > 0 ? (
+              <span className="ml-2 font-normal text-cas-muted">
+                ({falsePositives.size} overridden)
+              </span>
+            ) : null}
+          </p>
+          <Link
+            to={
+              selectedSampleId
+                ? `/admin/policy/checks?sample=${encodeURIComponent(selectedSampleId)}`
+                : '/admin/policy/checks'
+            }
+            className="inline-flex h-9 items-center rounded-md border border-mcmaster-maroon px-3 text-xs font-semibold text-mcmaster-maroon hover:bg-cas-tint"
+          >
+            View all checks{passedCount > 0 ? ` (${passedCount} passed)` : ''} →
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.35fr)]">
         <div className="space-y-6">
           <CheckListCard
             title="McMaster policy checks"
-            description={`Incomplete fields flagged in the ${demoCourse.code} outline PDF.`}
+            description={`Deterministic policy & sessional-date flags for ${courseCode}.`}
             visibleCount={visibleChecks}
-            totalCount={policyGaps.length}
-            activeCount={activePolicyGaps.length}
+            totalCount={policyItems.length}
+            activeCount={activePolicyCount}
           >
-            {policyGaps.map((gap) => (
-              <CheckRow
-                key={gap.id}
-                selected={selected.id === gap.id}
-                overridden={falsePositives.has(gap.id)}
-                label={gap.label}
-                badge={gap.marker}
-                detail={`Page ${gap.page}: ${gap.detail}`}
-                onSelect={() => selectCheck(gap.id, 'policy')}
-                onMarkFalsePositive={() => overrideAsFalsePositive(gap.id)}
-                onClearFalsePositive={() => restoreCheck(gap.id)}
-              />
-            ))}
+            {policyItems.length === 0 ? (
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-4 text-xs text-emerald-900">
+                All deterministic McMaster policy checks passed for this outline.
+              </p>
+            ) : (
+              policyItems.map((gap) => (
+                <CheckRow
+                  key={gap.id}
+                  selected={selectedCheck?.id === gap.id}
+                  overridden={falsePositives.has(gap.id)}
+                  status={gap.status}
+                  label={gap.title}
+                  badge={gap.marker ?? undefined}
+                  detail={
+                    gap.source_page
+                      ? `Page ${gap.source_page}: ${gap.message}`
+                      : gap.message
+                  }
+                  onSelect={() => setSelectedId(gap.id)}
+                  onMarkFalsePositive={() =>
+                    setFalsePositives((cur) => markFalsePositive(cur, gap.id))
+                  }
+                  onClearFalsePositive={() =>
+                    setFalsePositives((cur) => clearFalsePositive(cur, gap.id))
+                  }
+                />
+              ))
+            )}
           </CheckListCard>
 
           <CheckListCard
             title="CEAB Graduate Attribute mapping"
             description="Compare outline outcomes with the Master Course Sheet before confirming."
             visibleCount={visibleChecks}
-            totalCount={ceabGaps.length}
-            activeCount={activeCeabGaps.length}
+            totalCount={ceabItems.length}
+            activeCount={activeCeabCount}
           >
-            {ceabGaps.map((gap) => (
+            {ceabItems.map((gap) => (
               <CheckRow
                 key={gap.id}
-                selected={selected.id === gap.id}
+                selected={selectedCheck?.id === gap.id}
                 overridden={falsePositives.has(gap.id)}
-                label={gap.label}
-                detail={gap.detail}
-                onSelect={() => selectCheck(gap.id, 'ceab')}
-                onMarkFalsePositive={() => overrideAsFalsePositive(gap.id)}
-                onClearFalsePositive={() => restoreCheck(gap.id)}
+                status={gap.status}
+                label={gap.title}
+                detail={gap.message}
+                onSelect={() => setSelectedId(gap.id)}
+                onMarkFalsePositive={() =>
+                  setFalsePositives((cur) => markFalsePositive(cur, gap.id))
+                }
+                onClearFalsePositive={() =>
+                  setFalsePositives((cur) => clearFalsePositive(cur, gap.id))
+                }
               />
             ))}
           </CheckListCard>
@@ -287,29 +356,56 @@ function PolicyPage() {
                 Highlighted outline
               </h2>
               <p className="mt-1 text-xs text-cas-muted">
-                {demoCourse.code} · {selected.label}
-                {selected.marker ? ` · “${selected.marker}”` : ''}
+                {courseCode}
+                {selectedCheck ? ` · ${selectedCheck.title}` : ''}
+                {selectedCheck?.marker ? ` · “${selectedCheck.marker}”` : ''}
                 {selectedIsFalsePositive ? ' · overridden as false positive' : ''}
               </p>
             </div>
-            <a
-              href={`${demoCourse.outlineUrl}#page=${selected.page}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm font-semibold text-mcmaster-maroon hover:underline"
-            >
-              Open PDF in new tab →
-            </a>
+            {pdfUrl ? (
+              <a
+                href={`${pdfUrl}#page=${selectedCheck?.source_page ?? 1}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-semibold text-mcmaster-maroon hover:underline"
+              >
+                Open PDF in new tab →
+              </a>
+            ) : null}
           </div>
 
-          <div className="h-[min(75vh,52rem)]">
-            <OutlinePdfViewer
-              url={demoCourse.outlineUrl}
-              page={selected.page}
-              highlights={selectedIsFalsePositive ? [] : selected.highlights}
-              focusLabel={selected.label}
-            />
-          </div>
+          {pdfUrl ? (
+            <div className="h-[min(75vh,52rem)]">
+              <OutlinePdfViewer
+                url={pdfUrl}
+                page={selectedCheck?.source_page ?? 1}
+                hasPageLocation={Boolean(selectedCheck?.source_page)}
+                highlights={
+                  selectedIsFalsePositive ? [] : (selectedCheck?.highlights ?? [])
+                }
+                variant={
+                  selectedCheck?.status === 'pass'
+                    ? 'pass'
+                    : selectedCheck?.status === 'warning'
+                      ? 'warning'
+                      : 'error'
+                }
+                focusLabel={selectedCheck?.title}
+                pageWidth={selectedCheck?.page_width}
+                pageHeight={selectedCheck?.page_height}
+              />
+            </div>
+          ) : (
+            <div className="rounded-lg border border-dashed border-cas-border bg-cas-surface px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-cas-ink">
+                No bundled PDF for {courseCode}
+              </p>
+              <p className="mt-1 text-xs text-cas-muted">
+                Switch to COMPSCI 2C03 to inspect highlights on the rendered PDF, or open
+                “All checks &amp; PDF audit” to inspect every check.
+              </p>
+            </div>
+          )}
         </article>
       </div>
     </section>
@@ -363,6 +459,7 @@ function CheckListCard({
 type CheckRowProps = {
   selected: boolean
   overridden: boolean
+  status: 'pass' | 'fail' | 'warning'
   label: string
   detail: string
   badge?: string
@@ -374,6 +471,7 @@ type CheckRowProps = {
 function CheckRow({
   selected,
   overridden,
+  status,
   label,
   detail,
   badge,
@@ -386,9 +484,13 @@ function CheckRow({
       className={
         overridden
           ? 'rounded-lg border border-cas-border bg-cas-faint px-3 py-3'
-          : selected
-            ? 'rounded-lg border border-mcmaster-maroon bg-cas-tint px-3 py-3'
-            : 'rounded-lg border border-cas-warning bg-cas-warning/40 px-3 py-3'
+          : status === 'pass'
+            ? selected
+              ? 'rounded-lg border border-emerald-700 bg-emerald-50 px-3 py-3'
+              : 'rounded-lg border border-emerald-200 bg-emerald-50/40 px-3 py-3'
+            : selected
+              ? 'rounded-lg border border-mcmaster-maroon bg-cas-tint px-3 py-3'
+              : 'rounded-lg border border-cas-warning bg-cas-warning/40 px-3 py-3'
       }
     >
       <button
@@ -417,6 +519,11 @@ function CheckRow({
                 False positive
               </span>
             ) : null}
+            {status === 'pass' ? (
+              <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                Passed
+              </span>
+            ) : null}
             {badge ? (
               <span className="rounded bg-mcmaster-gold/70 px-1.5 py-0.5 text-[11px] font-semibold text-cas-ink">
                 {badge}
@@ -427,25 +534,27 @@ function CheckRow({
         <p className="mt-1 text-xs leading-relaxed text-cas-muted">{detail}</p>
       </button>
 
-      <div className="mt-2 flex justify-end">
-        {overridden ? (
-          <button
-            type="button"
-            onClick={onClearFalsePositive}
-            className="text-[11px] font-semibold text-mcmaster-maroon hover:underline"
-          >
-            Restore check
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onMarkFalsePositive}
-            className="text-[11px] font-semibold text-cas-muted hover:text-mcmaster-maroon hover:underline"
-          >
-            Mark as false positive
-          </button>
-        )}
-      </div>
+      {status !== 'pass' ? (
+        <div className="mt-2 flex justify-end">
+          {overridden ? (
+            <button
+              type="button"
+              onClick={onClearFalsePositive}
+              className="text-[11px] font-semibold text-mcmaster-maroon hover:underline"
+            >
+              Restore check
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onMarkFalsePositive}
+              className="text-[11px] font-semibold text-cas-muted hover:text-mcmaster-maroon hover:underline"
+            >
+              Mark as false positive
+            </button>
+          )}
+        </div>
+      ) : null}
     </div>
   )
 }

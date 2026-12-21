@@ -43,6 +43,8 @@ describe('App', () => {
     ['/admin/outline-review', 'Course outlines'],
     ['/admin/calendar', 'Shared academic calendar'],
     ['/admin/policy', 'Policy compliance & CEAB'],
+    ['/admin/policy/checks', 'All deterministic policy checks'],
+    ['/admin/policy/references', 'Policy compliance & CEAB'],
     ['/instructor', 'Workload conflicts & recommendations'],
   ])('renders the wireframe page at %s', (path, heading) => {
     renderAt(path)

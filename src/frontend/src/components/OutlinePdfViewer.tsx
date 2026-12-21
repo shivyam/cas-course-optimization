@@ -17,6 +17,8 @@ type OutlinePdfViewerProps = {
   page: number
   highlights: PdfHighlight[]
   focusLabel?: string
+  hasPageLocation?: boolean
+  variant?: 'error' | 'warning' | 'pass'
   pageWidth?: number
   pageHeight?: number
 }
@@ -26,6 +28,8 @@ function OutlinePdfViewer({
   page,
   highlights,
   focusLabel,
+  hasPageLocation = true,
+  variant = 'error',
   pageWidth = 612,
   pageHeight = 792,
 }: OutlinePdfViewerProps) {
@@ -141,7 +145,7 @@ function OutlinePdfViewer({
     <div className="flex h-full min-h-[28rem] flex-col overflow-hidden rounded-lg border border-cas-border bg-cas-surface">
       <div className="flex items-center justify-between gap-3 border-b border-cas-border bg-white px-3 py-2">
         <p className="text-xs font-semibold text-cas-ink">
-          Page {page}
+          {hasPageLocation ? `Page ${page}` : 'Whole-document check'}
           {focusLabel ? (
             <span className="font-normal text-cas-muted"> · {focusLabel}</span>
           ) : null}
@@ -170,9 +174,13 @@ function OutlinePdfViewer({
                   key={`${box.x0}-${box.y0}-${index}`}
                   ref={isFocus ? focusRef : undefined}
                   className={
-                    isFocus
-                      ? 'pointer-events-none absolute rounded-sm bg-mcmaster-gold/55 ring-2 ring-mcmaster-maroon ring-offset-1'
-                      : 'pointer-events-none absolute rounded-sm bg-mcmaster-gold/35'
+                    variant === 'pass'
+                      ? isFocus
+                        ? 'pointer-events-none absolute rounded-sm bg-emerald-300/50 ring-2 ring-emerald-700 ring-offset-1'
+                        : 'pointer-events-none absolute rounded-sm bg-emerald-300/40 ring-1 ring-emerald-700/60'
+                      : isFocus
+                        ? 'pointer-events-none absolute rounded-sm bg-mcmaster-gold/55 ring-2 ring-mcmaster-maroon ring-offset-1'
+                        : 'pointer-events-none absolute rounded-sm bg-mcmaster-gold/40 ring-1 ring-mcmaster-maroon/60'
                   }
                   style={{
                     left: box.x0 * scale - padX,
