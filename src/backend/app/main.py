@@ -9,7 +9,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health, outlines
+from app.api import health, outlines, policy
 
 
 def get_cors_origins() -> list[str]:
@@ -35,3 +35,4 @@ app.add_middleware(
 # which is what the frontend dev proxy forwards to.
 app.include_router(health.router, prefix="/api")
 app.include_router(outlines.router, prefix="/api")
+app.include_router(policy.router, prefix="/api")

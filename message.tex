@@ -1,0 +1,254 @@
+\documentclass{article}
+
+\usepackage{float}
+\restylefloat{table}
+
+\usepackage{booktabs}
+\usepackage{color}
+
+\newcommand{\progname}{Software Engineering}
+\newcommand{\authname}{Team 19, Team BVSH\\
+Shivya Mehta\\
+Anindita Bornomala\\
+Harmanpreet Singh Sagar\\
+Vanessa Lai}
+
+\usepackage{hyperref}
+    \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, filecolor=blue,
+                urlcolor=blue, unicode=false}
+    \urlstyle{same}
+
+\title{Team Productivity: POC\\\progname}
+
+\author{\authname}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+\sloppy
+
+This document summarizes the contributions of each team member up to the POC
+Demo.  The time period of interest is the time between the beginning of the term
+and the POC demo.
+
+\noindent \textbf{Project repository:}
+\url{https://github.com/shivyam/cas-course-optimization}
+
+\section{Demo Plans}
+
+The main feasibility risk for this project is extracting reliable information
+from CAS course outlines. Outlines do not follow a single format, and some
+information may be missing or incomplete (for example, ``Midterm Date: TBD'').
+Every other feature (the shared calendar, conflict detection, scheduling
+suggestions and compliance checking) depends on this information, so if
+assessment dates or weights are extracted incorrectly, the rest of the system
+will also be unreliable.
+
+\bigskip
+\noindent The PoC demonstration shows one course outline going through the
+whole extraction pipeline:
+
+\begin{enumerate}
+  \item A PDF course outline is uploaded through the web application.
+  \item The backend extracts the text from the PDF with PyMuPDF.
+  \item A locally hosted open-weight model, run through Ollama, returns JSON in
+  a fixed schema: the name, type, date (or TBD) and weight of each assessment,
+  the source passage for each assessment, the learning outcomes, and a list of
+  missing fields.
+  \item The backend checks that the JSON matches the schema and that each
+  source passage appears in the extracted text.
+  \item The frontend displays the assessments in a table, with the source
+  passage beside each value and missing or TBD values clearly flagged.
+\end{enumerate}
+
+\noindent We will also report the pipeline's accuracy on a small set of real
+outlines scored against our answer key, and show how the pipeline behaves when
+an instruction is inserted into an outline (prompt injection).
+
+\section{Team Meeting Attendance}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Student} & \textbf{Meetings}\\
+\midrule
+Total & 12\\
+Harmanpreet Sagar & 12\\
+Shivya Mehta & 12\\
+Anindita Bornomala & 12\\
+Vanessa Lai & 12\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The team meets once before and once after each of the six supervisor and stakeholder meetings, to prepare and then to follow up on the action items. All four team members attended every team meeting.
+
+\section{Supervisor/Stakeholder Meeting Attendance}
+
+\noindent \textbf{Supervisor's Name: } Matt Vonk and Connie Carrabs
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Student} & \textbf{Meetings}\\
+\midrule
+Total & 6\\
+Harmanpreet Sagar & 6\\
+Shivya Mehta & 6\\
+Anindita Bornomala & 6\\
+Vanessa Lai & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The six meetings were four supervisor meetings with Matt Vonk and Connie Carrabs
+(October 2 \href{https://github.com/shivyam/cas-course-optimization/issues/25}{\#25}, October 20 \href{https://github.com/shivyam/cas-course-optimization/issues/179}{\#179}, November 3 \href{https://github.com/shivyam/cas-course-optimization/issues/181}{\#181} and
+November 17 \href{https://github.com/shivyam/cas-course-optimization/issues/182}{\#182}) and two stakeholder meetings with the CAS Associate
+Chairs for Undergraduate Studies (Dr.~Smith on October 6 \href{https://github.com/shivyam/cas-course-optimization/issues/26}{\#26} and
+Dr.~Mosser on October 26 \href{https://github.com/shivyam/cas-course-optimization/issues/180}{\#180}). All four members attended every meeting.
+
+\section{Lecture Attendance}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Student} & \textbf{Lectures}\\
+\midrule
+Total & 13\\
+Harmanpreet Sagar & 6\\
+Shivya Mehta & 6\\
+Anindita Bornomala & 6\\
+Vanessa Lai & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{TA Document Discussion Attendance}
+
+\noindent \textbf{TA's Name: } Lucas Dutton
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Student} & \textbf{Meetings}\\
+\midrule
+Total & 3\\
+Harmanpreet Sagar & 3\\
+Shivya Mehta & 3\\
+Anindita Bornomala & 3\\
+Vanessa Lai & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three TA meetings were held on October 7 \href{https://github.com/shivyam/cas-course-optimization/issues/176}{\#176}, October 28 \href{https://github.com/shivyam/cas-course-optimization/issues/177}{\#177} and November 11 \href{https://github.com/shivyam/cas-course-optimization/issues/178}{\#178}.
+
+\section{Commits, Lines Added and Lines Deleted, Pull Requests}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllllll}
+\toprule
+\textbf{Student} & \textbf{Commits} & \textbf{Percent} & \textbf{Added} &
+\textbf{Deleted} & \textbf{PRs}\\
+\midrule
+Total & 246 & 100\% & 36410 & 11443 & 98\\
+Harmanpreet Sagar & 50 & 20.3\% & 16459 & 1552 & 15\\
+Shivya Mehta & 74 & 30.1\% & 15152 & 2710 & 31\\
+Anindita Bornomala & 65 & 26.4\% & 2671 & 6053 & 32\\
+Vanessa Lai & 57 & 23.2\% & 2128 & 1128 & 20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Commit counts are non-merge commits on \texttt{main}, combining each member's
+McMaster and GitHub email addresses. They exclude 76 commits by
+\texttt{github-actions[bot]} (automatically regenerated PDFs) and one commit and
+one pull request opened by the GitHub Copilot agent. Line counts include some
+generated or vendored files, such as \texttt{package-lock.json} (about 4,200
+lines) and LaTeX bibliography style files, so they overstate the hand-written
+contribution of whoever added those files.
+
+\section{Issue Tracker}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Student} & \textbf{Authored (O+C)} & \textbf{Assigned (C only)}\\
+\midrule
+Harmanpreet Sagar & 8 & 6 \\
+Shivya Mehta & 16 & 7 \\
+Anindita Bornomala & 8 & 13 \\
+Vanessa Lai & 24 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A further 24 issues containing peer-review feedback on our documents were
+opened by Manav Patel (\texttt{manavpatel3012}). These are assigned to team
+members and are counted in the Assigned column once closed.
+
+\section{CICD via GitHub Actions}
+
+The repository uses two GitHub Actions workflows:
+
+\begin{itemize}
+  \item \href{https://github.com/shivyam/cas-course-optimization/blob/main/.github/workflows/ci.yml}{\texttt{ci.yml}}
+  lints and tests the Python backend and the frontend on every pull request
+  and every push to \texttt{main}. The two jobs run in parallel and must both
+  pass before a change is merged, which supports our charter rule that
+  automated checks pass before code reaches \texttt{main}.
+  \item \href{https://github.com/shivyam/cas-course-optimization/blob/main/.github/workflows/latex-pages.yml}{\texttt{latex-pages.yml}}
+  compiles the LaTeX documentation and commits the generated PDFs, so the
+  reviewed PDFs always match the source.
+\end{itemize}
+
+\noindent Going forward, we plan to extend the CI to run the extraction pipeline
+against our answer-key outlines, so that changes to prompts or models that
+reduce extraction accuracy are caught automatically.
+
+\section{Custom Documents (CDs)}
+
+Our team has one custom document per term: a \textbf{Wireframe} CD in the Fall
+term and a \textbf{Usability Testing} report in the Winter term. The Wireframe CD
+contains mockups of the administrator dashboard, outline upload, extraction
+review, policy compliance, shared calendar and scheduling recommendations. As
+agreed with our TA, the Wireframe CD will be updated after our stakeholder
+feedback meeting. We do not currently plan to change the choice of CDs.
+
+\section{Team Charter Trigger Items}
+
+Our team charter defines the following quantified triggers:
+
+\begin{itemize}
+  \item \textbf{Missed commitments:} missing two commitments (an agreed task,
+  meeting, review or deliverable with a due date) within a rolling four-week
+  period, without notice and without an emergency, counts as repeatedly
+  missing commitments.
+  \item \textbf{Workload:} each member aims for about 10 hours per week;
+  a planned workload outside 8--12 hours per week triggers redistribution of
+  tasks.
+  \item \textbf{Deadlines:} individual sections of written deliverables should
+  be finished at least two days before the final deadline.
+  \item \textbf{Code review:} every pull request is reviewed by at least one
+  other member and passes automated checks before merging.
+\end{itemize}
+
+\noindent\textbf{Violations:} No violations of these triggers occurred during this period.
+
+\noindent\textbf{Plan:} Since there were no violations, no corrective action is needed. The team will continue to review task progress and workload at team meetings, as described in the charter.
+
+\section{Additional Productivity Metrics}
+
+The team does not currently track any additional productivity metrics.
+
+\end{document}

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" pages="1">
+<diagram id="DxOSvqzWfdsRHE2_PjxP" name="Outline Ingest Sequence">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="seq_title" value="&lt;b&gt;ASSURE - Course Outline Ingest Sequence&lt;/b&gt;" style="text;html=1;fontSize=18;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="400" y="10" width="900" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seq_note" value="Either Undergraduate Chair or CAS Administrator may drive this flow (upload + confirm)." style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="45" width="420" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="ll_chair" value="Undergraduate&lt;br&gt;Chair" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="110" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_admin" value="CAS&lt;br&gt;Administrator" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;" vertex="1" parent="1">
+          <mxGeometry x="170" y="110" width="110" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_fe" value="Frontend&lt;br&gt;(Course Outline)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="310" y="110" width="130" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_api" value="REST API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="470" y="110" width="110" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_pdf" value="PDF Extractor&lt;br&gt;PyMuPDF" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="610" y="110" width="120" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_ext" value="Course Info&lt;br&gt;Extractor" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="110" width="120" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_llm" value="LLM&lt;br&gt;(black box)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#000000;fontColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="910" y="110" width="110" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_val" value="Validation &amp;amp;&lt;br&gt;Flagging" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="110" width="120" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_dal" value="Data Access&lt;br&gt;Layer" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="110" width="110" height="980" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db" value="Database&lt;br&gt;(MongoDB)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="110" width="120" height="980" as="geometry" />
+        </mxCell>
+
+        <!-- Messages: request = solid, response = dashed -->
+        <mxCell id="m1" value="Upload course outline PDF" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.08;entryX=0;entryY=0.08;" edge="1" parent="1" source="ll_chair" target="ll_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="POST /outlines (multipart PDF)" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.12;entryX=0;entryY=0.12;" edge="1" parent="1" source="ll_fe" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="Extract text from PDF" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.16;entryX=0;entryY=0.16;" edge="1" parent="1" source="ll_api" target="ll_pdf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="Raw outline text" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.20;entryX=1;entryY=0.20;" edge="1" parent="1" source="ll_pdf" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="Parse outline text" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.24;entryX=0;entryY=0.24;" edge="1" parent="1" source="ll_api" target="ll_ext">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="Prompt: outline text" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.28;entryX=0;entryY=0.28;" edge="1" parent="1" source="ll_ext" target="ll_llm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="Response: cleaned structured JSON" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.32;entryX=1;entryY=0.32;" edge="1" parent="1" source="ll_llm" target="ll_ext">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="Structured JSON" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.36;entryX=1;entryY=0.36;" edge="1" parent="1" source="ll_ext" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="Deterministic checks (TBD dates, blank weights, required fields)" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.40;entryX=0;entryY=0.40;" edge="1" parent="1" source="ll_api" target="ll_val">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="JSON + missing/TBD flags" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.44;entryX=1;entryY=0.44;" edge="1" parent="1" source="ll_val" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" value="Extracted data and flags" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.48;entryX=1;entryY=0.48;" edge="1" parent="1" source="ll_api" target="ll_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="Show review UI" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.52;entryX=1;entryY=0.52;" edge="1" parent="1" source="ll_fe" target="ll_chair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m13" value="Confirm extracted data" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.58;entryX=0;entryY=0.58;" edge="1" parent="1" source="ll_chair" target="ll_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m14" value="Confirm / persist request" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.62;entryX=0;entryY=0.62;" edge="1" parent="1" source="ll_fe" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m15" value="Store confirmed outline data" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.66;entryX=0;entryY=0.66;" edge="1" parent="1" source="ll_api" target="ll_dal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m16" value="Write courses, assessments, outcomes, flags" style="endArrow=block;html=1;fontSize=11;verticalAlign=bottom;endFill=1;exitX=1;exitY=0.70;entryX=0;entryY=0.70;" edge="1" parent="1" source="ll_dal" target="ll_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m17" value="Ack" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.74;entryX=1;entryY=0.74;" edge="1" parent="1" source="ll_db" target="ll_dal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m18" value="Saved" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.78;entryX=1;entryY=0.78;" edge="1" parent="1" source="ll_dal" target="ll_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m19" value="Success" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.82;entryX=1;entryY=0.82;" edge="1" parent="1" source="ll_api" target="ll_fe">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m20" value="Confirmation shown" style="endArrow=open;html=1;fontSize=11;verticalAlign=bottom;dashed=1;endFill=0;exitX=0;exitY=0.86;entryX=1;entryY=0.86;" edge="1" parent="1" source="ll_fe" target="ll_chair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="seq_legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Solid arrow: request / call&lt;br&gt;Dashed arrow: response / return&lt;br&gt;Stops after confirm + MongoDB persist&lt;br&gt;Validation is deterministic (not LLM)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1110" width="320" height="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
