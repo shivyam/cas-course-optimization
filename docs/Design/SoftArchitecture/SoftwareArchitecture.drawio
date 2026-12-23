@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" pages="1">
+<diagram name="System Architecture" id="m8bxPigg0NpCd8fpKaCh">
+    <mxGraphModel dx="1715" dy="1062" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-1" parent="1" style="text;html=1;fontSize=20;align=center;verticalAlign=middle;" value="&lt;b&gt;ASSURE - System Architecture&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="800" x="460" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-2" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="Undergraduate&lt;div&gt;Chairs&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-3" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" value="CAS Administrator" vertex="1">
+          <mxGeometry height="80" width="40" x="60" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;arcSize=4;" value="&lt;b&gt;Frontend&lt;/b&gt;&lt;br&gt;React + TypeScript · Vite · Tailwind CSS · React Router" vertex="1">
+          <mxGeometry height="640" width="300" x="200" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="&lt;b&gt;HomePage&lt;/b&gt;&lt;div&gt;Current Academic Calendar year&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="240" x="230" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="&lt;b&gt;Course Outline&lt;/b&gt;&lt;br&gt;Upload course outline (PDF)&lt;br&gt;Review / confirm extracted data&lt;div&gt;View Uploaded Course Outlines&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="240" x="230" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="&lt;b&gt;Compliance Dashboard&lt;/b&gt;&lt;br&gt;Review / correct flagged data&lt;br&gt;Export database records&lt;br&gt;Compliance overview" vertex="1">
+          <mxGeometry height="110" width="240" x="230" y="372" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" value="&lt;b&gt;Shared Assessment Calendar&lt;/b&gt;&lt;br&gt;Filter by course, year, program&lt;br&gt;Highlights workload conflicts" vertex="1">
+          <mxGeometry height="100" width="240" x="230" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;dashed=1;" value="API client" vertex="1">
+          <mxGeometry height="60" width="240" x="230" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;arcSize=3;" value="&lt;b&gt;Backend&lt;/b&gt;" vertex="1">
+          <mxGeometry height="640" width="760" x="609" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;REST API Layer&lt;/b&gt;&lt;br&gt;/health · /outlines · /assessments · /calendar · /suggestions · /compliance · /export" vertex="1">
+          <mxGeometry height="60" width="700" x="640" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;verticalAlign=top;fontStyle=1;" value="Outline Extraction Pipeline" vertex="1">
+          <mxGeometry height="290" width="330" x="640" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;PDF Extractor PyMUPDF&lt;/b&gt;&lt;br&gt;PDF → raw text" vertex="1">
+          <mxGeometry height="55" width="270" x="670" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Course Info Extractor&lt;/b&gt;&lt;br&gt;Prompts LLM: raw text → cleaned JSON&lt;br&gt;(assessments, dates, weights, outcomes)" vertex="1">
+          <mxGeometry height="65" width="270" x="670" y="365" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Validation &amp;amp; Flagging&lt;/b&gt;&lt;br&gt;Flags missing / unclear fields (e.g. TBD)" vertex="1">
+          <mxGeometry height="60" width="270" x="670" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;dashed=1;verticalAlign=top;fontStyle=1;" value="Analysis Services" vertex="1">
+          <mxGeometry height="290" width="340" x="1000" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Scheduling Optimizer&lt;/b&gt;&lt;br&gt;Google OR-Tools CP-SAT&lt;br&gt;Suggests alternative assessment dates" vertex="1">
+          <mxGeometry height="60" width="280" x="1030" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Explanation Generator&lt;/b&gt;&lt;br&gt;Explains suggestions via LLM" vertex="1">
+          <mxGeometry height="45" width="280" x="1030" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;CEAB Checker&lt;/b&gt;&lt;br&gt;Graduation Attributes + CEAB rules" vertex="1">
+          <mxGeometry height="45" width="280" x="1030" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="LIvyFA6YLGJ34cJeAS-b-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Outline Checker&lt;/b&gt;&lt;br&gt;Assessment Dates are acceptable&lt;br&gt;McMaster Outline Policies" vertex="1">
+          <mxGeometry height="65" width="280" x="1030" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Export Service&lt;/b&gt;&lt;br&gt;Database records → downloadable file (.csv)" vertex="1">
+          <mxGeometry height="55" width="330" x="640" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Calendar &amp;amp; Timetable Ingest&lt;/b&gt;&lt;br&gt;Academic calendar, exam periods, Mosaic timetables" vertex="1">
+          <mxGeometry height="55" width="340" x="1000" y="568" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" value="&lt;b&gt;Data Access Layer&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="700" x="640" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;fontColor=#ffffff;strokeColor=#000000;fontSize=16;" value="&lt;b&gt;LLM&lt;/b&gt;&lt;br&gt;(black box)" vertex="1">
+          <mxGeometry height="110" width="180" x="1530" y="355" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-25" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;Database (MongoDB)&lt;/b&gt;&lt;br&gt;courses · assessments · learning outcomes&lt;br&gt;flags · suggestions · CEAB / policy rules&lt;br&gt;academic calendar" vertex="1">
+          <mxGeometry height="130" width="300" x="840" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-26" parent="1" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;External Inputs&lt;/b&gt;&lt;br&gt;Course outline PDFs · Academic calendar · McMaster policy &amp;amp; CEAB criteria" vertex="1">
+          <mxGeometry height="100" width="300" x="200" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-27" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-2" style="endArrow=classic;html=1;entryX=0;entryY=0.297;entryDx=0;entryDy=0;entryPerimeter=0;" target="b_xZ36h9nzUPBuTeZ8FE-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-28" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-3" style="endArrow=classic;html=1;entryX=0;entryY=0.718;entryDx=0;entryDy=0;entryPerimeter=0;" target="b_xZ36h9nzUPBuTeZ8FE-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-29" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-26" style="endArrow=classic;html=1;dashed=1;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-9" value="provides">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-30" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-4" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-11" value="HTTP REST / JSON&lt;br&gt;multipart file upload">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="430" />
+              <mxPoint x="555" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-31" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-11" style="endArrow=classic;html=1;" target="b_xZ36h9nzUPBuTeZ8FE-13" value="PDF">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="805" y="220" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-32" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-13" style="endArrow=classic;html=1;" target="b_xZ36h9nzUPBuTeZ8FE-14" value="raw text">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-33" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-14" style="endArrow=classic;html=1;" target="b_xZ36h9nzUPBuTeZ8FE-15" value="structured JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-34" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-15" style="endArrow=classic;html=1;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-23" value="validated + flagged data">
+          <mxGeometry relative="1" x="-0.3469" y="25" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="655" y="485" />
+              <mxPoint x="655" y="645" />
+              <mxPoint x="710" y="645" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-36" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-18" style="endArrow=classic;html=1;" target="b_xZ36h9nzUPBuTeZ8FE-19" value="suggested dates">
+          <mxGeometry relative="1" x="1" y="200" as="geometry">
+            <mxPoint y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-37" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-22" style="endArrow=classic;html=1;edgeStyle=orthogonalEdgeStyle;startArrow=classic;startFill=1;" target="b_xZ36h9nzUPBuTeZ8FE-18" value="constraints">
+          <mxGeometry relative="1" x="0.7436" y="-15" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1325" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-39" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-19" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-24" value="prompt: scheduling data&lt;br&gt;response: explanation">
+          <mxGeometry relative="1" x="0.1339" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1330" y="377.5" />
+              <mxPoint x="1330" y="410" />
+              <mxPoint x="1560" y="410" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-38" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-14" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-24" value="prompt: outline text&lt;br&gt;response: JSON">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="397" />
+              <mxPoint x="985" y="235" />
+              <mxPoint x="1410" y="235" />
+              <mxPoint x="1410" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-40" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-21" style="endArrow=classic;startArrow=classic;html=1;dashed=1;" target="b_xZ36h9nzUPBuTeZ8FE-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-41" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-22" style="endArrow=classic;startArrow=classic;html=1;dashed=1;" target="b_xZ36h9nzUPBuTeZ8FE-23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-42" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-16" style="endArrow=classic;startArrow=classic;html=1;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-23" value="read / write">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1355" y="395" />
+              <mxPoint x="1355" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="b_xZ36h9nzUPBuTeZ8FE-43" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-23" style="endArrow=classic;startArrow=classic;html=1;strokeWidth=2;" target="b_xZ36h9nzUPBuTeZ8FE-25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="LIvyFA6YLGJ34cJeAS-b-4" edge="1" parent="1" source="b_xZ36h9nzUPBuTeZ8FE-20" style="endArrow=classic;startArrow=classic;html=1;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-23">
+          <mxGeometry relative="1" x="0.1842" as="geometry">
+            <Array as="points">
+              <mxPoint x="1390" y="432" />
+              <mxPoint x="1390" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LIvyFA6YLGJ34cJeAS-b-5" edge="1" parent="1" source="LIvyFA6YLGJ34cJeAS-b-1" style="endArrow=classic;startArrow=classic;html=1;edgeStyle=orthogonalEdgeStyle;" target="b_xZ36h9nzUPBuTeZ8FE-23">
+          <mxGeometry relative="1" x="0.3636" as="geometry">
+            <Array as="points">
+              <mxPoint x="1390" y="497" />
+              <mxPoint x="1390" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

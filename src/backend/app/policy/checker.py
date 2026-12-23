@@ -432,9 +432,7 @@ def _detect_drop_lowest_plan(
 
     if single_matches:
         # Prefer confirmed matches first, then smallest number of dropped items.
-        single_matches.sort(
-            key=lambda m: (not m["confirmed"], m["groups"][0]["drop"])
-        )
+        single_matches.sort(key=lambda m: (not m["confirmed"], m["groups"][0]["drop"]))
         return single_matches[0]
 
     # 2. Multi-group exact drop match (e.g. drop 1 quiz AND drop 1 lab), capped to
@@ -787,9 +785,7 @@ def _check_weights(
     primary_page = assessment_pages[0] if assessment_pages else None
 
     # Gather explicit best-K-of-N / drop-lowest clues from outline JSON & PDF pages.
-    text_sources: list[str] = [
-        str(a.get("source_text") or "") for a in assessments
-    ]
+    text_sources: list[str] = [str(a.get("source_text") or "") for a in assessments]
     if isinstance(outline.get("grading_notes"), str):
         text_sources.append(outline["grading_notes"])
     if pdf_text_by_page:
@@ -852,9 +848,7 @@ def _check_weights(
             ]
             summary_str = " + ".join(group_summaries)
             matched_lines = [
-                g["matched_line"]
-                for g in drop_plan["groups"]
-                if g.get("matched_line")
+                g["matched_line"] for g in drop_plan["groups"] if g.get("matched_line")
             ]
             weight_quotes = _weight_quotes_for_page(
                 assessments, primary_page, pdf_text_by_page, extra_lines=matched_lines
@@ -914,9 +908,7 @@ def _check_weights(
                 )
             )
 
-    over_max = [
-        (idx, a, w) for idx, a, w in weighted_assessments if w > max_single
-    ]
+    over_max = [(idx, a, w) for idx, a, w in weighted_assessments if w > max_single]
     if over_max:
         for idx, assessment, weight in over_max:
             a_name = assessment.get("name")
@@ -1311,8 +1303,7 @@ def _check_dates(
         early_items = [
             (idx, a, due)
             for idx, a, due in dated_assessments
-            if due < withdraw_date
-            and isinstance(a.get("weight_percent"), (int, float))
+            if due < withdraw_date and isinstance(a.get("weight_percent"), (int, float))
         ]
 
         # Cap early-feedback contribution per best-K-of-N group at K items so
@@ -1334,9 +1325,7 @@ def _check_dates(
             early_total += float(a["weight_percent"])
         early_sum = round(early_total, 2)
 
-        early_page = (
-            early_items[0][1].get("source_page") if early_items else dated_page
-        )
+        early_page = early_items[0][1].get("source_page") if early_items else dated_page
         early_quotes = (
             _quotes_on_page(early_items, early_page)
             if early_items
@@ -1826,7 +1815,7 @@ def _check_filename_convention(outline: dict) -> list[dict]:
                 "Cross-listed course codes in filename are not alphabetical",
                 "warning",
                 f'"{filename}" lists cross-listed codes as {"-".join(codes)}; '
-                f'expected alphabetical order: {"-".join(sorted(codes))}.',
+                f"expected alphabetical order: {'-'.join(sorted(codes))}.",
                 rule_reference="CAS Outline Submission Naming Convention",
                 marker="Filename",
             )

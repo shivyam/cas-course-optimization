@@ -123,11 +123,7 @@ def attach_pdf_highlights(checks: list[dict], pdf_path: Path | None) -> list[dic
             page_width = 612.0
             page_height = 792.0
 
-            if (
-                quotes
-                and isinstance(page_num, int)
-                and 1 <= page_num <= doc.page_count
-            ):
+            if quotes and isinstance(page_num, int) and 1 <= page_num <= doc.page_count:
                 page = doc[page_num - 1]
                 page_width = round(float(page.rect.width), 2)
                 page_height = round(float(page.rect.height), 2)
@@ -145,9 +141,8 @@ def attach_pdf_highlights(checks: list[dict], pdf_path: Path | None) -> list[dic
                         for marker in ("TBD", "TBA", "?"):
                             if marker.lower() in quote.lower():
                                 quote_found.extend(page.search_for(marker))
-                    if (
-                        isinstance(occurrence, int)
-                        and 0 <= occurrence < len(quote_found)
+                    if isinstance(occurrence, int) and 0 <= occurrence < len(
+                        quote_found
                     ):
                         raw_found.append(quote_found[occurrence])
                     else:

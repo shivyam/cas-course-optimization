@@ -371,4 +371,3 @@ def test_passed_check_highlights_target_relevant_sections():
     clean_checks = {c["id"]: c for c in clean_res["checks"]}
     assert clean_checks["placeholders-none"]["status"] == "pass"
     assert clean_checks["placeholders-none"]["source_page"] is None
-
