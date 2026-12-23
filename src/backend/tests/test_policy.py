@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import pymupdf
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -14,6 +15,76 @@ POLICY_PDF = PUBLIC_DIR / "Undergraduate Course Management Policy.pdf"
 SESSIONAL_PDF = PUBLIC_DIR / "Sessional Dates 2026-2027 - McMaster University.pdf"
 
 client = TestClient(app)
+
+
+def _make_pdf_bytes(text: str) -> bytes:
+    """Create a minimal single-page PDF containing `text` for CI-safe tests."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((36, 48), text, fontsize=10)
+    data = doc.tobytes()
+    doc.close()
+    return data
+
+
+def _policy_pdf_bytes() -> tuple[str, bytes]:
+    if POLICY_PDF.is_file():
+        return POLICY_PDF.name, POLICY_PDF.read_bytes()
+    sample_text = (
+        "Undergraduate Course Management Policy\n"
+        "No single assessment may exceed 75% of the final grade.\n"
+        "Test and Examination Ban Period: during the last five (5) class days "
+        "of term, no test or examination worth more than 10% may be scheduled.\n"
+        "Early Feedback: at least 20% of the final grade in Level 1 and 2 courses "
+        "and at least 10% in Level 3 and 4 courses must be returned prior to the "
+        "withdrawal deadline.\n"
+        "Course outlines must be available at least 2 weeks prior to classes.\n"
+    )
+    return "Undergraduate Course Management Policy.pdf", _make_pdf_bytes(sample_text)
+
+
+def _sessional_pdf_bytes() -> tuple[str, bytes]:
+    if SESSIONAL_PDF.is_file():
+        return SESSIONAL_PDF.name, SESSIONAL_PDF.read_bytes()
+    sample_text = (
+        "Sessional Dates 2026-2027\n"
+        "2026 Fall Term\n"
+        "Classes begin\nTuesday, September 8\n"
+        "Last day for enrolment and course changes (drop/add)\n"
+        "Wednesday, September 16\n"
+        "National Day for Truth and Reconciliation: No classes or tests\n"
+        "Wednesday, September 30\n"
+        "Mid-term recess\nMonday, October 12 to Sunday, October 18\n"
+        "Last day for withdrawing from courses without failure by default\n"
+        "Friday, November 27\n"
+        "Test and Examination Restriction\n"
+        "Friday, December 4 to Thursday, December 10\n"
+        "Classes End\nThursday, December 10\n"
+        "Final Examinations\nFriday, December 11 to Wednesday, December 23\n"
+        "Deferred Examinations\nTuesday, February 16 to Friday, February 19\n"
+        "2027 Winter Term\n"
+        "Classes begin\nMonday, January 4\n"
+        "Mid-term recess\nMonday, February 15 to Sunday, February 21\n"
+        "Final Examinations\nFriday, April 9 to Thursday, April 22\n"
+        "2026-2027 Multi-Term Courses\n"
+        "Item Date(s)\n"
+        "Classes begin\nTuesday, September 8\n"
+        "Mid-term recesses\nMonday, October 12 to Sunday, October 18; "
+        "Monday, February 15 to Sunday, February 21\n"
+    )
+    return (
+        "Sessional Dates 2026-2027 - McMaster University.pdf",
+        _make_pdf_bytes(sample_text),
+    )
+
+
+def _policy_and_sessional() -> tuple[dict, dict]:
+    p_name, p_bytes = _policy_pdf_bytes()
+    s_name, s_bytes = _sessional_pdf_bytes()
+    return (
+        parse_policy_pdf(p_bytes, p_name),
+        parse_sessional_dates_pdf(s_bytes, s_name),
+    )
 
 
 def _valid_outline() -> dict:
@@ -135,7 +206,8 @@ def _valid_outline() -> dict:
 
 
 def test_parse_real_policy_pdf():
-    parsed = parse_policy_pdf(POLICY_PDF.read_bytes(), POLICY_PDF.name)
+    name, data = _policy_pdf_bytes()
+    parsed = parse_policy_pdf(data, name)
     rules = parsed["rules"]
     assert parsed["policy_title"] == "Undergraduate Course Management Policy"
     assert rules["max_single_weight_percent"] == 75.0
@@ -147,7 +219,8 @@ def test_parse_real_policy_pdf():
 
 
 def test_parse_real_sessional_dates_pdf():
-    parsed = parse_sessional_dates_pdf(SESSIONAL_PDF.read_bytes(), SESSIONAL_PDF.name)
+    name, data = _sessional_pdf_bytes()
+    parsed = parse_sessional_dates_pdf(data, name)
     assert parsed["academic_year"] == "2026-2027"
     fall = parsed["terms"]["Fall 2026"]
     assert fall["classes_begin"] == "2026-09-08"
@@ -167,10 +240,7 @@ def test_parse_real_sessional_dates_pdf():
 
 
 def test_checker_passes_clean_outline():
-    policy_ref = parse_policy_pdf(POLICY_PDF.read_bytes(), POLICY_PDF.name)
-    sessional_ref = parse_sessional_dates_pdf(
-        SESSIONAL_PDF.read_bytes(), SESSIONAL_PDF.name
-    )
+    policy_ref, sessional_ref = _policy_and_sessional()
     result = run_policy_checks(_valid_outline(), policy_ref, sessional_ref)
     assert result["summary"]["failed"] == 0
     assert result["summary"]["warnings"] == 0
@@ -178,10 +248,7 @@ def test_checker_passes_clean_outline():
 
 
 def test_checker_flags_tbd_weights_exam_period_ban_and_max_weight():
-    policy_ref = parse_policy_pdf(POLICY_PDF.read_bytes(), POLICY_PDF.name)
-    sessional_ref = parse_sessional_dates_pdf(
-        SESSIONAL_PDF.read_bytes(), SESSIONAL_PDF.name
-    )
+    policy_ref, sessional_ref = _policy_and_sessional()
     outline = _valid_outline()
     outline["course_outline_filename"] = "SFWRENG2C03-COMPSCI2C03-JaneDoe.pdf"
     outline["course_information"]["sections"][0]["lectures"][0]["has_location"] = True
@@ -238,19 +305,19 @@ def test_checker_flags_tbd_weights_exam_period_ban_and_max_weight():
 
 def test_policy_api_upload_and_check_roundtrip(tmp_path, monkeypatch):
     monkeypatch.setenv("POLICY_DATA_DIR", str(tmp_path))
+    p_name, p_bytes = _policy_pdf_bytes()
+    s_name, s_bytes = _sessional_pdf_bytes()
 
     res_policy = client.post(
         "/api/policy/references/policy-pdf",
-        files={"file": (POLICY_PDF.name, POLICY_PDF.read_bytes(), "application/pdf")},
+        files={"file": (p_name, p_bytes, "application/pdf")},
     )
     assert res_policy.status_code == 200
     assert res_policy.json()["rules"]["max_single_weight_percent"] == 75.0
 
     res_dates = client.post(
         "/api/policy/references/sessional-dates-pdf",
-        files={
-            "file": (SESSIONAL_PDF.name, SESSIONAL_PDF.read_bytes(), "application/pdf")
-        },
+        files={"file": (s_name, s_bytes, "application/pdf")},
     )
     assert res_dates.status_code == 200
     assert "Fall 2026" in res_dates.json()["terms"]
@@ -272,10 +339,7 @@ def test_policy_api_upload_and_check_roundtrip(tmp_path, monkeypatch):
 
 
 def test_best_k_of_n_confirmed_and_inferred_weights():
-    policy_ref = parse_policy_pdf(POLICY_PDF.read_bytes(), POLICY_PDF.name)
-    sessional_ref = parse_sessional_dates_pdf(
-        SESSIONAL_PDF.read_bytes(), SESSIONAL_PDF.name
-    )
+    policy_ref, sessional_ref = _policy_and_sessional()
 
     # 1. Explicit "best 4/5 assignments" in source_text -> PASS
     outline = _valid_outline()
@@ -363,11 +427,8 @@ def test_passed_check_highlights_target_relevant_sections():
     assert len(checks["req-outcomes"]["highlights"]) == 6
 
     # Whole-document absence check on a clean outline has no arbitrary Page 1 highlight.
-    clean_res = run_policy_checks(
-        _valid_outline(),
-        parse_policy_pdf(POLICY_PDF.read_bytes(), POLICY_PDF.name),
-        parse_sessional_dates_pdf(SESSIONAL_PDF.read_bytes(), SESSIONAL_PDF.name),
-    )
+    policy_ref, sessional_ref = _policy_and_sessional()
+    clean_res = run_policy_checks(_valid_outline(), policy_ref, sessional_ref)
     clean_checks = {c["id"]: c for c in clean_res["checks"]}
     assert clean_checks["placeholders-none"]["status"] == "pass"
     assert clean_checks["placeholders-none"]["source_page"] is None
